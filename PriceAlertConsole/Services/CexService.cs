@@ -10,11 +10,16 @@ public sealed class PriceChangeEventArgs(string ticker, decimal price) : EventAr
 }
 
 
+public delegate void InvestorSubscribeHandler(string ticker, decimal price);
+
 public class CexService : IExchange
 {
-  public event EventHandler<PriceChangeEventArgs>? PriceChangeEvent;
+  public event EventHandler<PriceChangeEventArgs>? ThirdPartyAlert;
+  
+  public event InvestorSubscribeHandler? InvestorSubscription;
 
   private readonly Dictionary<string, decimal> _stockPrices = new();
+  
 
   public void UpdatePrice(string ticker, decimal price)
   {
@@ -22,7 +27,8 @@ public class CexService : IExchange
     {
       if (!oldPrice.Equals(price))
       {
-        PriceChangeEvent?.Invoke(this, new PriceChangeEventArgs(ticker, price));  
+        ThirdPartyAlert?.Invoke(this, new PriceChangeEventArgs(ticker, price));
+        InvestorSubscription?.Invoke(ticker, price);
         _stockPrices[ticker] = price;
       } 
     }

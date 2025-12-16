@@ -1,5 +1,6 @@
 ﻿// See https://aka.ms/new-console-template for more information
 
+using PriceAlertConsole.Models;
 using PriceAlertConsole.Services;
 
 var binance = new CexService();
@@ -12,8 +13,15 @@ coinStats.AddToWatchList("Bitcoin", binance.GetPrice("Bitcoin"));
 coinStats.AddToWatchList("Ethereum", binance.GetPrice("Ethereum"));
 
 
-// Subscribe to the PriceChangeEvent
-binance.PriceChangeEvent += coinStats.OnPriceChanged;
+
+// Subscribe to the ThirdPartyAlert
+binance.ThirdPartyAlert += coinStats.OnPriceChanged;
+
+// Investor subscribe
+var will = new Investor("Will");
+var joe = new Investor("Joe");
+binance.InvestorSubscription += will.OnPriceChanged;
+binance.InvestorSubscription += joe.OnPriceChanged;
 
 Console.WriteLine("Price Alert established");
 
